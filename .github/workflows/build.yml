@@ -1,0 +1,19 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p ~/.local/share/godot/export_templates ~/.config build
+          mv /root/.local/share/godot/export_templates/4.3.stable ~/.local/share/godot/export_templates/
+          cp -r /root/.config/godot ~/.config/
+          godot --headless --import || true
+          godot --headless --export-debug "Android" build/city.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: city-apk
+          path: build/city.apk
+          if-no-files-found: error
